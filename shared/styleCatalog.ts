@@ -1,11 +1,11 @@
 interface StyleGroup {
   label: string;
-  styles: readonly { label: string; traits: string }[];
+  styles: readonly { label: string; traits?: string }[];
 }
 
 export const styleGroups: readonly StyleGroup[] = [
   {
-    label: "社交平台类",
+    label: "社交平台",
     styles: [
       { label: "知乎高赞回答体", traits: "谢邀、亲身经历、层层分析、突然反转" },
       { label: "贴吧老哥体", traits: "口语化、吐槽、抽象玩梗、神转折" },
@@ -18,26 +18,35 @@ export const styleGroups: readonly StyleGroup[] = [
     ],
   },
   {
-    label: "严肃反差类",
+    label: "通报与纪实",
     styles: [
       { label: "官方通报体", traits: "严肃措辞、客观陈述、事件调查、规范结论" },
       { label: "学术论文体", traits: "学术术语、摘要、研究方法、数据分析、严谨结论" },
+      { label: "新闻报道" },
+      { label: "伪纪录片" },
     ],
   },
   {
-    label: "网络小说类",
+    label: "网文套路",
     styles: [
-      { label: "晋江系言情", traits: "情绪细腻、人物关系、暧昧拉扯、心理描写" },
       { label: "起点男频爽文", traits: "废柴逆袭、系统觉醒、战力升级、震惊众人" },
       { label: "番茄反转短篇", traits: "强开头、快节奏、密集冲突、连续反转" },
       { label: "古早霸总文学", traits: "豪门恩怨、契约关系、夸张对白、强势宠爱" },
-      { label: "青春疼痛文学", traits: "青春遗憾、忧伤独白、回忆与错过" },
       { label: "重生复仇文学", traits: "重生归来、命运改写、步步布局、复仇逆袭" },
       { label: "修仙渡劫文学", traits: "灵根境界、宗门恩怨、天道雷劫、飞升成仙" },
     ],
   },
   {
-    label: "游戏与二次元类",
+    label: "日常与情感",
+    styles: [
+      { label: "晋江系言情", traits: "情绪细腻、人物关系、暧昧拉扯、心理描写" },
+      { label: "青春疼痛文学", traits: "青春遗憾、忧伤独白、回忆与错过" },
+      { label: "校园青春" },
+      { label: "职场文学" },
+    ],
+  },
+  {
+    label: "游戏与二次元",
     styles: [
       { label: "DND 跑团体", traits: "DM 旁白、D20 骰子、属性检定、冒险与失败判定" },
       { label: "克苏鲁跑团体", traits: "调查员、理智检定、不可名状的存在、诡异事件" },
@@ -47,6 +56,34 @@ export const styleGroups: readonly StyleGroup[] = [
       { label: "RPG 任务日志体", traits: "任务发布、经验值、NPC、隐藏奖励" },
       { label: "无限流副本体", traits: "副本规则、任务目标、危险倒计时、生存挑战" },
       { label: "游戏系统公告体", traits: "系统提示、技能解锁、异常事件、版本更新通知" },
+      { label: "游戏日志" },
+    ],
+  },
+  {
+    label: "悬疑与怪谈",
+    styles: [
+      { label: "悬疑惊悚" },
+      { label: "克苏鲁" },
+      { label: "论坛怪谈" },
+    ],
+  },
+  {
+    label: "幻想与江湖",
+    styles: [
+      { label: "赛博朋克" },
+      { label: "童话" },
+      { label: "古风" },
+      { label: "武侠" },
+      { label: "史诗" },
+    ],
+  },
+  {
+    label: "叙事与表达",
+    styles: [
+      { label: "意识流" },
+      { label: "黑色幽默" },
+      { label: "荒诞主义" },
+      { label: "魔幻现实主义" },
     ],
   },
 ];

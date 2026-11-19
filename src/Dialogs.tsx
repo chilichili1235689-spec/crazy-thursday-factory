@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
-import { moreStyleGroups } from './content'
+import { styleGroups } from '../shared/styleCatalog'
 
 export const maxTagMeaningLength = 180
 
@@ -73,32 +73,48 @@ export function MoreStylesDialog({ open, selected, onSelect, onClose }: DialogPr
   selected: string
   onSelect: (style: string) => void
 }) {
-  const groupId = useId()
+  const [browsedGroup, setBrowsedGroup] = useState<string | null>(null)
+  const activeGroup = styleGroups.find(({ label }) => label === browsedGroup)
+    ?? styleGroups.find(({ styles }) => styles.some(({ label }) => label === selected))
+    ?? styleGroups[0]
+
+  function close() {
+    setBrowsedGroup(null)
+    onClose()
+  }
 
   return (
-    <Dialog open={open} onClose={onClose} title="更多文学风格" sheet>
-      {moreStyleGroups.map((group, index) => (
-        <section className="dialog-style-group" role="group" key={group.label} aria-labelledby={`${groupId}-${index}`}>
-          <h3 id={`${groupId}-${index}`}>{group.label}</h3>
-          <div className="dialog-options">
-            {group.styles.map(({ label, traits }) => (
-              <button
-                key={label}
-                type="button"
-                className="dialog-option"
-                aria-description={traits}
-                aria-pressed={selected === label}
-                onClick={() => {
-                  onSelect(label)
-                  onClose()
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
+    <Dialog open={open} onClose={close} title="更多文学风格" sheet>
+      <div className="dialog-categories" role="group" aria-label="文风分类">
+        {styleGroups.map(({ label }) => (
+          <button
+            key={label}
+            type="button"
+            className="dialog-category"
+            aria-pressed={activeGroup.label === label}
+            onClick={() => setBrowsedGroup(label)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <section className="dialog-options" role="group" aria-label={activeGroup.label}>
+        {activeGroup.styles.map(({ label, traits }) => (
+          <button
+            key={label}
+            type="button"
+            className="dialog-option"
+            aria-description={traits}
+            aria-pressed={selected === label}
+            onClick={() => {
+              onSelect(label)
+              close()
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </section>
     </Dialog>
   )
 }

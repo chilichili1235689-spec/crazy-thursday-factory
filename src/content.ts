@@ -23,21 +23,7 @@ export const primaryStyles = [
   { label: '荒诞喜剧', icon: Clown },
 ]
 
-const otherStyles = [
-  '意识流', '黑色幽默', '荒诞主义', '魔幻现实主义', '赛博朋克', '校园青春',
-  '悬疑惊悚', '伪纪录片', '克苏鲁', '童话', '古风', '武侠', '史诗',
-  '职场文学', '论坛怪谈', '新闻报道', '游戏日志',
-]
-
-export const moreStyleGroups: ReadonlyArray<{
-  label: string
-  styles: ReadonlyArray<{ label: string; traits?: string }>
-}> = [
-  ...styleGroups,
-  { label: '其他文风', styles: otherStyles.map((label) => ({ label })) },
-]
-
-export const moreStyles = moreStyleGroups.flatMap(({ styles }) => styles)
+export const moreStyles = styleGroups.flatMap(({ styles }) => styles)
 
 export const copyLengths: { value: CopyLength; label: string; description: string }[] = [
   { value: 'short', label: '短篇', description: '约 100 字，适合快速整活。' },

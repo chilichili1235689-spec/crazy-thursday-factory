@@ -463,9 +463,38 @@ input:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 .dialog-close:hover { color: var(--red); background: var(--tint); }
 .dialog-copy, .dialog-status { margin-block: 6px 10px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .dialog-status--error { color: var(--red-ink); }
-.dialog-style-group + .dialog-style-group { margin-top: 14px; }
-.dialog-style-group h3 { margin-bottom: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
-.dialog-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.dialog-categories {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--light-line);
+}
+.dialog-category {
+  min-height: 33px;
+  padding: 3px 4px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-wrap: balance;
+  transition: background var(--ease), color var(--ease), border-color var(--ease);
+}
+.dialog-category:hover { color: var(--red-ink); }
+.dialog-category[aria-pressed="true"] {
+  border-color: #efcbc4;
+  color: var(--red-ink);
+  background: var(--tint);
+}
+.dialog-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 7px;
+  min-height: 116px;
+  margin-top: 13px;
+}
 .dialog-option, .dialog-suggestion {
   min-height: 34px;
   padding: 5px 6px;
@@ -475,7 +504,12 @@ input:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
   font-weight: 550;
   transition: border-color var(--ease), background var(--ease);
 }
-.dialog-option { padding-inline: 4px; font-size: clamp(11px, 3.1vw, 12px); text-wrap: balance; }
+.dialog-option {
+  padding-inline: 4px;
+  font-size: clamp(11px, 3.1vw, 12px);
+  word-break: keep-all;
+  text-wrap: balance;
+}
 .dialog-option:hover, .dialog-suggestion:hover { border-color: var(--accent); }
 .dialog-suggestions { display: grid; gap: 6px; margin-bottom: 12px; }
 .dialog-suggestion { padding-inline: 10px; text-align: start; }
@@ -493,6 +527,10 @@ input:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
     border-radius: 17px 17px 0 0;
   }
   .app-dialog--sheet .dialog-content { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 400px) {
+  .dialog-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 768px) {
