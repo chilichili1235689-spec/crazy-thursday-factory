@@ -262,7 +262,7 @@ export default function App() {
     }
   }
 
-  const hasExtraStyle = moreStyles.includes(style);
+  const selectedExtraStyle = moreStyles.find(({ label }) => label === style);
 
   return (
     <main className="page">
@@ -339,12 +339,13 @@ export default function App() {
                   {label}
                 </button>
               ))}
-              {hasExtraStyle && (
-                <button type="button" className="style-pill extra-style" aria-pressed="true" aria-haspopup="dialog" onClick={() => setMoreOpen(true)}>
+              {selectedExtraStyle && (
+                <button type="button" className="style-pill extra-style" aria-pressed="true" aria-haspopup="dialog" aria-describedby={selectedExtraStyle.traits ? "style-help" : undefined} onClick={() => setMoreOpen(true)}>
                   {style} <ChevronRight aria-hidden="true" />
                 </button>
               )}
             </div>
+            {selectedExtraStyle?.traits && <p className="field-help" id="style-help">{selectedExtraStyle.traits}</p>}
           </section>
 
           <section className="length-section" aria-labelledby="length-heading">

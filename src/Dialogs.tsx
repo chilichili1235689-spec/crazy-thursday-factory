@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
-import { moreStyles } from './content'
+import { moreStyleGroups } from './content'
 
 export const maxTagMeaningLength = 180
 
@@ -73,24 +73,32 @@ export function MoreStylesDialog({ open, selected, onSelect, onClose }: DialogPr
   selected: string
   onSelect: (style: string) => void
 }) {
+  const groupId = useId()
+
   return (
     <Dialog open={open} onClose={onClose} title="更多文学风格" sheet>
-      <div className="dialog-options" role="group" aria-label="更多文学风格">
-        {moreStyles.map((style) => (
-          <button
-            key={style}
-            type="button"
-            className="dialog-option"
-            aria-pressed={selected === style}
-            onClick={() => {
-              onSelect(style)
-              onClose()
-            }}
-          >
-            {style}
-          </button>
-        ))}
-      </div>
+      {moreStyleGroups.map((group, index) => (
+        <section className="dialog-style-group" role="group" key={group.label} aria-labelledby={`${groupId}-${index}`}>
+          <h3 id={`${groupId}-${index}`}>{group.label}</h3>
+          <div className="dialog-options">
+            {group.styles.map(({ label, traits }) => (
+              <button
+                key={label}
+                type="button"
+                className="dialog-option"
+                aria-description={traits}
+                aria-pressed={selected === label}
+                onClick={() => {
+                  onSelect(label)
+                  onClose()
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+      ))}
     </Dialog>
   )
 }
