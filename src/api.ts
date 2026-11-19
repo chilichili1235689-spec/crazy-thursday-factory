@@ -1,6 +1,9 @@
+export type CopyLength = 'short' | 'medium' | 'long'
+
 export interface GenerationInput {
   inspiration: string
   style: string
+  length: CopyLength
   tags: { label: string; meaning?: string }[]
 }
 

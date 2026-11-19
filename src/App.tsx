@@ -1,19 +1,21 @@
 import {
   ArrowRight,
+  Check,
   ChevronRight,
   Copy,
   Hash,
   Info,
   Pencil,
   PencilLine,
+  Plus,
   RotateCcw,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 import { generateCopy, interpretTag } from "./api";
-import type { GenerationInput } from "./api";
-import { moreStyles, primaryStyles, recommendationBatches, sampleTagLabels } from "./content";
+import type { CopyLength, GenerationInput } from "./api";
+import { copyLengths, moreStyles, primaryStyles, recommendationBatches } from "./content";
 import type { Recommendation } from "./content";
 import { InfoDialog, MoreStylesDialog, TagDialog } from "./Dialogs";
 import type { Tag } from "./Dialogs";
@@ -73,7 +75,8 @@ function errorMessage(error: unknown, fallback: string) {
 export default function App() {
   const [inspiration, setInspiration] = useState("");
   const [style, setStyle] = useState<string>(DEFAULT_STYLE);
-  const [tags, setTags] = useState<Tag[]>(() => sampleTagLabels.map((label) => ({ label, status: "idle" })));
+  const [copyLength, setCopyLength] = useState<CopyLength>("medium");
+  const [tags, setTags] = useState<Tag[]>([]);
   const [tagInput, setTagInput] = useState("");
   const [tagError, setTagError] = useState("");
   const [activeTagLabel, setActiveTagLabel] = useState<string | null>(null);
@@ -89,6 +92,7 @@ export default function App() {
   const [copyMessage, setCopyMessage] = useState("");
 
   const inspirationField = useRef<HTMLTextAreaElement>(null);
+  const tagField = useRef<HTMLInputElement>(null);
   const resultHeading = useRef<HTMLSpanElement>(null);
   const generateFeedback = useRef<HTMLParagraphElement>(null);
   const editField = useRef<HTMLTextAreaElement>(null);
@@ -144,9 +148,14 @@ export default function App() {
   function handleTagKey(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key !== "Enter" || event.nativeEvent.isComposing || event.keyCode === 229) return;
     event.preventDefault();
+    addTag();
+  }
+
+  function addTag() {
     const label = tagInput.trim();
     if (!label) return;
 
+    tagField.current?.focus({ preventScroll: true });
     if (tags.some((tag) => tagKey(tag.label) === tagKey(label))) {
       setTagError("这个 Tag 已经添加过了。");
       return;
@@ -156,7 +165,7 @@ export default function App() {
       return;
     }
 
-    setTags([...tags, { label, status: "idle" }]);
+    setTags((current) => [...current, { label, status: "idle" }]);
     setTagInput("");
     setTagError("");
     void identifyTag(label);
@@ -180,12 +189,8 @@ export default function App() {
   }
 
   function applyRecommendation(recommendation: Recommendation) {
-    for (const label of tagRequests.current.keys()) cancelTagRequest(label);
     setInspiration(recommendation.inspiration);
     setStyle(recommendation.style);
-    setTags(recommendation.tags.map((label) => ({ label, status: "idle" })));
-    setTagInput("");
-    setTagError("");
     setInspirationInvalid(false);
     setGenerateError("");
     inspirationField.current?.focus({ preventScroll: true });
@@ -235,6 +240,7 @@ export default function App() {
     void requestGeneration({
       inspiration: inspiration.trim(),
       style,
+      length: copyLength,
       tags: tags.map(({ label, meaning, status }) => status === "ready" && meaning ? { label, meaning } : { label }),
     });
   }
@@ -341,30 +347,46 @@ export default function App() {
             </div>
           </section>
 
-          <section className="tag-section" aria-labelledby="tags-heading">
-            <div className="section-row tag-heading flex items-center justify-between">
-              <SectionHeading id="tags-heading">自由 Tag</SectionHeading>
-              <p id="tag-help">输入任意作品、人物、概念，AI 会自动理解</p>
+          <section className="length-section" aria-labelledby="length-heading">
+            <SectionHeading id="length-heading">文案长度</SectionHeading>
+            <div className="style-grid grid grid-cols-3" role="group" aria-labelledby="length-heading" aria-describedby="length-help">
+              {copyLengths.map(({ value, label }) => (
+                <button type="button" key={value} className="style-pill length-pill" aria-pressed={copyLength === value} onClick={() => setCopyLength(value)}>
+                  {label}
+                  {copyLength === value && <Check aria-hidden="true" />}
+                </button>
+              ))}
             </div>
+            <p className="field-help" id="length-help" aria-live="polite">
+              {copyLengths.find(({ value }) => value === copyLength)?.description}
+            </p>
+          </section>
+
+          <section className="tag-section" aria-labelledby="tags-heading">
+            <SectionHeading id="tags-heading">自由 Tag</SectionHeading>
             <div className="input-shell tag-input">
               <Hash className="input-icon" aria-hidden="true" />
               <input
+                ref={tagField}
                 type="text"
                 aria-label="添加 Tag"
-                aria-describedby={tagError ? "tag-help tag-feedback tag-enter" : "tag-help tag-enter"}
+                aria-describedby={tagError ? "tag-help tag-feedback" : "tag-help"}
                 aria-invalid={tagError ? true : undefined}
                 autoComplete="off"
                 enterKeyHint="done"
                 maxLength={MAX_TAG_LENGTH}
-                placeholder="添加 Tag（如：原神、哈利波特、MBTI、猫猫…）"
+                placeholder="输入作品、人物、网络梗或任意关键词…"
                 value={tagInput}
                 onChange={(event) => { setTagInput(event.target.value); setTagError(""); }}
                 onKeyDown={handleTagKey}
               />
-              <span className="sr-only" id="tag-enter">输入后按回车添加。</span>
+              <button type="button" className="tag-add-button" aria-label="添加标签" disabled={!tagInput.trim()} onClick={addTag}>
+                <Plus aria-hidden="true" />
+              </button>
             </div>
+            <p className="field-help" id="tag-help"><span aria-hidden="true">↵</span> 输入后按 Enter 添加标签，AI 将自动理解其含义。</p>
             {tagError && <p className="field-error" id="tag-feedback" role="status">{tagError}</p>}
-            <ul className="tag-list flex flex-wrap" aria-label="已添加的 Tag">
+            {tags.length > 0 && <ul className="tag-list flex flex-wrap" aria-label="已添加的 Tag">
               {tags.map((tag) => (
                 <li className="tag-chip" key={tag.label}>
                   <button type="button" onClick={() => viewTag(tag)} aria-label={`查看 Tag：${tag.label}`} aria-haspopup="dialog">
@@ -375,7 +397,7 @@ export default function App() {
                   </button>
                 </li>
               ))}
-            </ul>
+            </ul>}
           </section>
 
           <button type="submit" className="generate-button" disabled={generating}>
