@@ -51,6 +51,6 @@ pnpm dev
 | `/api/generate` | `{inspiration, style, length?, tags: [{label, meaning?}]}` | `{text}` |
 | `/api/tags/interpret` | `{label}` | `{meaning, alternatives, uncertain}` |
 
-`length` 支持 `short`（约 100 字）、`medium`（约 200 字）和 `long`（350–500 字）。省略时使用 `medium`，其他值返回 `400`。
+`length` 支持 `short`（约 100 字）、`medium`（约 200 字）和 `long`（350–500 字）。省略时使用 `medium`，其他值返回 `400`。初稿超出目标字数范围时，服务会尝试校准一次。
 
 失败响应为 `{error}`。例如缺少 `AI` 绑定时返回 `503`，推理失败或返回空结果时返回 `502`。推理按账户用量计费，服务端限制请求体、标签数量和输出 token。公开使用时可在 Cloudflare 账户查看使用量。自定义域名若走 Cloudflare 代理，可对这两个 API 路径添加 WAF 速率限制。 [Workers AI 用量及计费](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [WAF 速率限制](https://developers.cloudflare.com/waf/rate-limiting-rules/)
